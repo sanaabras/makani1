@@ -4,18 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مكاني</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
   <section id="home" class="hero">
-    <h1>أهلا بكم في مكاني</h1>
-    <p>مكاني دليلك لأماكن الدراسة في حلب. بتلاقي لكل مكان عنوانه وسعره ودوامه ووضع الإنترنت وسياسة الأكل والشرب، وبتقرأ تعليقات غيرك قبل ما تروح.</p>
+    <h1 class="type">أهلا بكم في <span class="brand">مكاني</span></h1>
+    <p class="type">مكاني دليلك لأماكن الدراسة في حلب. بتلاقي لكل مكان عنوانه وسعره ودوامه ووضع الإنترنت وسياسة الأكل والشرب، وبتقرأ تعليقات غيرك قبل ما تروح.</p>
     <button id="more">المزيد</button>
   </section>
 
   <section id="list" hidden>
     <h2>الأماكن</h2>
+    <nav id="tabs" class="tabs">
+      <button class="on" data-f="all">الكل</button>
+      <button data-f="free">مجاني</button>
+      <button data-f="low">أقل من 50</button>
+      <button data-f="high">50 وأكثر</button>
+      <button data-f="food">مسموح الأكل</button>
+    </nav>
     <p id="status">عم نحمّل…</p>
     <div id="places" class="grid"></div>
   </section>
@@ -34,6 +41,26 @@
     <div id="comments"></div>
   </section>
 </main>
-<script type="module" src="app.js"></script>
+<script>
+// الكتابة بتطلع كلمة كلمة
+let n = 0;
+for (const el of document.querySelectorAll(".type")) {
+  for (const node of [...el.childNodes]) {
+    const parts = node.textContent.split(/(\s+)/).filter(Boolean).map(t => {
+      if (!t.trim()) return document.createTextNode(t);
+      const s = document.createElement("span");
+      s.className = node.className ? "w " + node.className : "w";
+      s.textContent = t;
+      s.style.animationDelay = (n++ * 0.22) + "s";
+      return s;
+    });
+    node.replaceWith(...parts);
+  }
+}
+const more = document.getElementById("more");
+more.classList.add("w");
+more.style.animationDelay = (n * 0.22) + "s";
+</script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>
