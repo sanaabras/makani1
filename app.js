@@ -3,7 +3,7 @@ import { collection, doc, onSnapshot, addDoc, query, orderBy, serverTimestamp } 
 
 const $ = id => document.getElementById(id);
 const fields = { area: "المنطقة", address: "العنوان", internet: "الإنترنت", food: "الأكل والشرب", hours: "الدوام", price: "السعر" };
-let places = new Map(), current = null, stopComments = null;
+let places = new Map(), current = null, stopComments = null, filter = "all";
 
 function show(section) {
   for (const s of ["home", "list", "details"]) $(s).hidden = s !== section;
@@ -18,8 +18,14 @@ function renderDetails() {
   $("dName").textContent = p.name;
   $("dImg").hidden = !p.image;
   if (p.image) $("dImg").src = p.image;
-  $("dInfo").textContent = Object.entries(fields)
-    .map(([key, label]) => `${label}: ${p[key] || "—"}`).join("\n");
+  $("dInfo").replaceChildren(...Object.entries(fields).map(([key, label]) => {
+    const line = document.createElement("div");
+    line.className = "line";
+    const title = document.createElement("b");
+    title.textContent = label + ": ";
+    line.append(title, p[key] || "—");
+    return line;
+  }));
 }
 
 function open(id) {
@@ -39,10 +45,14 @@ function open(id) {
   });
 }
 
-onSnapshot(query(collection(db, "places"), orderBy("name")), snap => {
-  places = new Map(snap.docs.map(d => [d.id, d.data()]));
-  $("status").textContent = places.size ? "" : "لسا ما في أماكن.";
-  $("places").replaceChildren(...[...places].map(([id, p]) => {
+function matches(p) {
+  if (filter === "all") return true;
+  if (filter === "food") return p.foodOk === true;
+  return p.priceType === filter;
+}
+
+function renderList() {
+  $("places").replaceChildren(...[...places].filter(([, p]) => matches(p)).map(([id, p]) => {
     const card = document.createElement("div");
     card.className = "card";
     if (p.image) {
@@ -57,6 +67,18 @@ onSnapshot(query(collection(db, "places"), orderBy("name")), snap => {
     card.onclick = () => open(id);
     return card;
   }));
+  $("status").textContent = $("places").children.length ? "" : (places.size ? "ما في أماكن بهالقسم." : "لسا ما في أماكن.");
+}
+
+for (const b of $("tabs").children) b.onclick = () => {
+  filter = b.dataset.f;
+  for (const x of $("tabs").children) x.classList.toggle("on", x === b);
+  renderList();
+};
+
+onSnapshot(query(collection(db, "places"), orderBy("name")), snap => {
+  places = new Map(snap.docs.map(d => [d.id, d.data()]));
+  renderList();
   if (current) renderDetails();
 }, () => { $("status").textContent = "تعذّر التحميل، جرّب مرة تانية."; });
 
