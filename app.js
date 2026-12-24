@@ -1,9 +1,20 @@
 import { db } from "./firebase.js";
-import { collection, doc, onSnapshot, addDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { areaOf } from "./areas.js?v=3";
+import { collection, doc, onSnapshot, getDocs, addDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 const fields = { area: "المنطقة", address: "العنوان", internet: "الإنترنت", food: "الأكل والشرب", hours: "الدوام", price: "السعر" };
 let places = new Map(), current = null, stopComments = null, filter = "all";
+
+// المفضلة محفوظة على جهاز الزائر فقط
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem("favs") || "[]")); } catch {}
+function toggleFav(id) {
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  try { localStorage.setItem("favs", JSON.stringify([...favs])); } catch {}
+  renderList();
+  if (current) renderDetails();
+}
 
 function show(section) {
   for (const s of ["home", "list", "details"]) $(s).hidden = s !== section;
@@ -16,6 +27,7 @@ function renderDetails() {
   const p = places.get(current);
   if (!p) return $("back").click();
   $("dName").textContent = p.name;
+  $("dFav").textContent = favs.has(current) ? "♥ بالمفضلة (إزالة)" : "♡ أضف للمفضلة";
   $("dImg").hidden = !p.image;
   if (p.image) $("dImg").src = p.image;
   $("dInfo").replaceChildren(...Object.entries(fields).map(([key, label]) => {
@@ -28,11 +40,33 @@ function renderDetails() {
   }));
 }
 
+// الصور الإضافية ما بتنزل إلا إذا الزائر طلبها
+async function loadPhotos(id) {
+  $("gallery").replaceChildren();
+  $("morePhotos").hidden = !places.get(id)?.photoCount;
+  $("morePhotos").onclick = async () => {
+    try {
+      const all = await getDocs(collection(db, "places", id, "photos"));
+      if (current !== id) return;
+      $("gallery").replaceChildren(...all.docs.map(d => {
+        const img = document.createElement("img");
+        img.src = d.data().image;
+        img.alt = places.get(id)?.name || "";
+        return img;
+      }));
+      $("morePhotos").hidden = true;
+    } catch { alert("ما فتحت الصور، جرّب مرة تانية."); }
+  };
+}
+
+$("dFav").onclick = () => toggleFav(current);
+
 function open(id) {
   stopComments?.();
   current = id;
   renderDetails();
   show("details");
+  loadPhotos(id);
   $("comments").replaceChildren();
   const q = query(collection(db, "places", id, "comments"), orderBy("createdAt", "desc"));
   stopComments = onSnapshot(q, snap => {
@@ -45,14 +79,14 @@ function open(id) {
   });
 }
 
-function matches(p) {
+function matches(id, p) {
   if (filter === "all") return true;
-  if (filter === "food") return p.foodOk === true;
-  return p.priceType === filter;
+  if (filter === "fav") return favs.has(id);
+  return areaOf(p.area) === filter;
 }
 
 function renderList() {
-  $("places").replaceChildren(...[...places].filter(([, p]) => matches(p)).map(([id, p]) => {
+  $("places").replaceChildren(...[...places].filter(([id, p]) => matches(id, p)).map(([id, p]) => {
     const card = document.createElement("div");
     card.className = "card";
     if (p.image) {
@@ -64,6 +98,12 @@ function renderList() {
     const name = document.createElement("p");
     name.textContent = p.name;
     card.append(name);
+    const heart = document.createElement("button");
+    heart.className = "fav";
+    heart.textContent = favs.has(id) ? "♥" : "♡";
+    heart.setAttribute("aria-label", "المفضلة");
+    heart.onclick = e => { e.stopPropagation(); toggleFav(id); };
+    card.append(heart);
     card.onclick = () => open(id);
     return card;
   }));
