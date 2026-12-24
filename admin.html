@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>لوحة تحكم مكاني</title>
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main>
@@ -21,13 +22,15 @@
     <form id="placeForm">
       <h3 id="formTitle">إضافة مكان</h3>
       <input id="name" placeholder="اسم المكان" required>
-      <input id="area" placeholder="المنطقة">
+      <label>المنطقة <select id="area" required><option value="">اختاري…</option><option>العزيزية</option><option>الفرقان</option><option>الجامعة</option><option>أدونيس</option><option>الأشرفية</option><option>السريان</option><option>الجميلية</option><option>المحافظة</option><option>الشهباء</option><option>الموكامبو</option><option>حلب الجديدة</option><option>الحمدانية</option><option>سيف الدولة</option><option>صلاح الدين</option><option>منطقة أخرى</option></select></label>
       <input id="address" placeholder="العنوان">
       <input id="internet" placeholder="الإنترنت">
       <input id="food" placeholder="سياسة الأكل والشرب">
       <input id="hours" placeholder="أوقات الدوام">
       <input id="price" placeholder="السعر">
       <label>صورة المكان <input id="photo" type="file" accept="image/*"></label>
+      <label>صور إضافية للمكان (فيك تختاري أكتر من وحدة) <input id="extra" type="file" accept="image/*" multiple></label>
+      <div id="thumbs" class="thumbs"></div>
       <div class="row">
         <button id="save">حفظ</button>
         <button type="button" id="cancel" class="light">إلغاء</button>
@@ -37,6 +40,6 @@
     <div id="places"></div>
   </section>
 </main>
-<script type="module" src="admin.js"></script>
+<script type="module" src="admin.js?v=3"></script>
 </body>
 </html>
