@@ -1,12 +1,26 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, persistentLocalCache } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCVH5hLBVaucNTLFkI3k6QHHJEavTIShzY",
-  authDomain: "alleppomakani.firebaseapp.com",
-  projectId: "alleppomakani",
-  appId: "1:175600848721:web:4ad7df1fdfc33236e58d70"
-};
-
-export const app = initializeApp(firebaseConfig);
-export const db = initializeFirestore(app, { localCache: persistentLocalCache() });
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == "PASTE_ADMIN_UID";
+    }
+    match /places/{placeId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      match /photos/{photoId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['name', 'text', 'createdAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time;
+        allow delete: if isAdmin();
+      }
+    }
+  }
+}
