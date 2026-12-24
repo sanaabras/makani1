@@ -1,4 +1,5 @@
 import { app, db } from "./firebase.js";
+import { areaOf } from "./areas.js?v=3";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { collection, doc, onSnapshot, addDoc, updateDoc, deleteDoc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -44,8 +45,9 @@ function render(snap) {
       button("تعديل", () => {
         editing = d.id;
         for (const k of keys) $(k).value = d.data()[k] || "";
-        $("priceType").value = d.data().priceType || "";
-        $("foodOk").checked = d.data().foodOk === true;
+        $("area").value = areaOf(d.data().area);
+        $("photo").value = $("extra").value = "";
+        showThumbs(d.id);
         $("formTitle").textContent = "تعديل: " + d.data().name;
         $("placeForm").scrollIntoView();
       }),
@@ -54,11 +56,32 @@ function render(snap) {
         if (!confirm("متأكد بدك تحذف " + d.data().name + "؟")) return;
         const all = await getDocs(collection(db, "places", d.id, "comments"));
         await Promise.all(all.docs.map(c => deleteDoc(c.ref)));
+        const photos = await getDocs(collection(db, "places", d.id, "photos"));
+        await Promise.all(photos.docs.map(x => deleteDoc(x.ref)));
         await deleteDoc(d.ref);
       })
     );
     box.append(title, row, comments);
     return box;
+  }));
+}
+
+async function showThumbs(id) {
+  $("thumbs").replaceChildren();
+  const all = await getDocs(collection(db, "places", id, "photos"));
+  if (editing !== id) return;
+  $("thumbs").replaceChildren(...all.docs.map(x => {
+    const fig = document.createElement("figure");
+    const img = document.createElement("img");
+    img.src = x.data().image;
+    const del = button("حذف", async () => {
+      await deleteDoc(x.ref);
+      fig.remove();
+      await updateDoc(doc(db, "places", id), { photoCount: $("thumbs").children.length });
+    });
+    del.type = "button";
+    fig.append(img, del);
+    return fig;
   }));
 }
 
@@ -97,6 +120,7 @@ async function shrink(file) {
 function reset() {
   editing = null;
   $("placeForm").reset();
+  $("thumbs").replaceChildren();
   $("formTitle").textContent = "إضافة مكان";
 }
 $("cancel").onclick = reset;
@@ -106,12 +130,19 @@ $("placeForm").onsubmit = async e => {
   $("save").disabled = true;
   try {
     const data = Object.fromEntries(keys.map(k => [k, $(k).value.trim()]));
-    data.priceType = $("priceType").value;
-    data.foodOk = $("foodOk").checked;
     const file = $("photo").files[0];
     if (file) data.image = await shrink(file);
-    if (editing) await updateDoc(doc(db, "places", editing), data);
-    else await addDoc(collection(db, "places"), data);
+    const extra = [];
+    for (const f of $("extra").files) extra.push(await shrink(f));
+    let id = editing;
+    if (id) await updateDoc(doc(db, "places", id), data);
+    else id = (await addDoc(collection(db, "places"), data)).id;
+    editing = id; // إذا فشلت صورة، الحفظ التاني ما بيكرر المكان
+    if (extra.length) {
+      for (const image of extra) await addDoc(collection(db, "places", id, "photos"), { image });
+      const count = (await getDocs(collection(db, "places", id, "photos"))).size;
+      await updateDoc(doc(db, "places", id), { photoCount: count });
+    }
     reset();
     alert("انحفظ");
   } catch (err) {
