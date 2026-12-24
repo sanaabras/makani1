@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مكاني</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main>
@@ -18,10 +19,22 @@
     <h2>الأماكن</h2>
     <nav id="tabs" class="tabs">
       <button class="on" data-f="all">الكل</button>
-      <button data-f="free">مجاني</button>
-      <button data-f="low">أقل من 50</button>
-      <button data-f="high">50 وأكثر</button>
-      <button data-f="food">مسموح الأكل</button>
+      <button data-f="fav">♥ المفضلة</button>
+      <button data-f="العزيزية">العزيزية</button>
+      <button data-f="الفرقان">الفرقان</button>
+      <button data-f="الجامعة">الجامعة</button>
+      <button data-f="أدونيس">أدونيس</button>
+      <button data-f="الأشرفية">الأشرفية</button>
+      <button data-f="السريان">السريان</button>
+      <button data-f="الجميلية">الجميلية</button>
+      <button data-f="المحافظة">المحافظة</button>
+      <button data-f="الشهباء">الشهباء</button>
+      <button data-f="الموكامبو">الموكامبو</button>
+      <button data-f="حلب الجديدة">حلب الجديدة</button>
+      <button data-f="الحمدانية">الحمدانية</button>
+      <button data-f="سيف الدولة">سيف الدولة</button>
+      <button data-f="صلاح الدين">صلاح الدين</button>
+      <button data-f="منطقة أخرى">منطقة أخرى</button>
     </nav>
     <p id="status">عم نحمّل…</p>
     <div id="places" class="grid"></div>
@@ -31,7 +44,10 @@
     <button id="back" class="light">رجوع</button>
     <h2 id="dName"></h2>
     <img id="dImg" class="photo" alt="">
+    <button id="dFav" type="button" class="light"></button>
     <div id="dInfo" class="box"></div>
+    <button id="morePhotos" type="button" hidden>شوف صور المكان</button>
+    <div id="gallery" class="gallery"></div>
     <h3>التعليقات</h3>
     <form id="commentForm">
       <input name="name" placeholder="اسمك" maxlength="40" required>
@@ -44,6 +60,8 @@
 <script>
 // الكتابة بتطلع كلمة كلمة
 let n = 0;
+const total = [...document.querySelectorAll(".type")].reduce((c, e) => c + e.textContent.trim().split(/\s+/).length, 0);
+const step = 4.2 / total; // كل الكتابة خلال أقل من 5 ثواني
 for (const el of document.querySelectorAll(".type")) {
   for (const node of [...el.childNodes]) {
     const parts = node.textContent.split(/(\s+)/).filter(Boolean).map(t => {
@@ -51,7 +69,7 @@ for (const el of document.querySelectorAll(".type")) {
       const s = document.createElement("span");
       s.className = node.className ? "w " + node.className : "w";
       s.textContent = t;
-      s.style.animationDelay = (n++ * 0.22) + "s";
+      s.style.animationDelay = (n++ * step) + "s";
       return s;
     });
     node.replaceWith(...parts);
@@ -59,8 +77,8 @@ for (const el of document.querySelectorAll(".type")) {
 }
 const more = document.getElementById("more");
 more.classList.add("w");
-more.style.animationDelay = (n * 0.22) + "s";
+more.style.animationDelay = (n * step) + "s";
 </script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
