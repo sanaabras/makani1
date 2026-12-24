@@ -26,3 +26,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 .line:last-child{border:0}
 label.check{display:flex;gap:8px;align-items:center}
 label.check input{width:auto}
+body,input,textarea,select,button{font-family:Amiri,serif}
+body{font-size:1.1rem}
+h1,h2,h3,.card p,.brand{font-family:"Aref Ruqaa",Amiri,serif}
+.card{position:relative}
+.fav{position:absolute;top:6px;left:6px;padding:2px 10px;background:#fffaf0;color:#a0622d;font-size:1.3rem}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
+.gallery img{width:100%;border-radius:10px;display:block}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}
+.thumbs figure{margin:0;text-align:center}
+.thumbs img{width:90px;height:70px;object-fit:cover;border-radius:8px;display:block}
