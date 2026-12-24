@@ -1,4 +1,12 @@
-export const areas = ["العزيزية","الفرقان","الجامعة","أدونيس","الأشرفية","السريان","الجميلية","المحافظة","الشهباء","الموكامبو","حلب الجديدة","الحمدانية","سيف الدولة","صلاح الدين","منطقة أخرى"];
-// بتوحّد الهمزات والتاء المربوطة حتى تتطابق الكتابات القديمة
-export const norm = s => (s || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
-export const areaOf = text => areas.find(a => norm(text).includes(norm(a))) || "منطقة أخرى";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeFirestore, persistentLocalCache } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCVH5hLBVaucNTLFkI3k6QHHJEavTIShzY",
+  authDomain: "alleppomakani.firebaseapp.com",
+  projectId: "alleppomakani",
+  appId: "1:175600848721:web:4ad7df1fdfc33236e58d70"
+};
+
+export const app = initializeApp(firebaseConfig);
+export const db = initializeFirestore(app, { localCache: persistentLocalCache() });
